@@ -61,7 +61,7 @@ public class ControllerViaggi : ControllerBase
 
         await _viaggi.AddAsync(viaggio);
         await _viaggi.SaveChangesAsync();
-        return Ok(Mappa(viaggio));
+        return Ok(Mappa(viaggio, conducente.Username, conducente.Voto));
     }
 
     /// <summary>Ricerca dei viaggi PROGRAMMATI con posti disponibili. Accessibile anche ai visitatori.</summary>
@@ -93,8 +93,24 @@ public class ControllerViaggi : ControllerBase
         if (filtro.TipoVettura is { } tipo)
             q = q.Where(v => _veicoli.Query().Any(ve => ve.Id == v.VeicoloId && ve.Tipo == tipo));
 
-        var risultati = await q.OrderBy(v => v.DataOraPartenza).ToListAsync();
-        return risultati.Select(Mappa).ToList();
+        return await Proietta(q.OrderBy(v => v.DataOraPartenza)).ToListAsync();
+    }
+
+    [AllowAnonymous]
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<ViaggioDto>> Dettaglio(int id)
+    {
+        var dto = await Proietta(_viaggi.Query().Where(v => v.Id == id)).FirstOrDefaultAsync();
+        return dto is null ? NotFound() : dto;
+    }
+
+    [HttpGet("miei")]
+    public async Task<ActionResult<IReadOnlyList<ViaggioDto>>> Miei()
+    {
+        var uid = UtenteCorrenteId;
+        return await Proietta(_viaggi.Query()
+            .Where(v => v.ConducenteId == uid)
+            .OrderByDescending(v => v.DataOraPartenza)).ToListAsync();
     }
 
     [HttpPut("{id:int}")]
@@ -136,9 +152,16 @@ public class ControllerViaggi : ControllerBase
         return NoContent();
     }
 
-    internal static ViaggioDto Mappa(Viaggio v) => new(
+    private IQueryable<ViaggioDto> Proietta(IQueryable<Viaggio> q) =>
+        from v in q
+        join u in _utenti.Query() on v.ConducenteId equals u.Id
+        select new ViaggioDto(v.Id, v.LuogoPartenza, v.LuogoArrivo, v.DataOraPartenza, v.PostiTotali,
+            v.PostiDisponibili, v.Prezzo, v.InformazioniAggiuntive, v.Stato, v.ConducenteId, v.VeicoloId,
+            u.Username, u.Voto);
+
+    private static ViaggioDto Mappa(Viaggio v, string conducenteUsername, double conducenteVoto) => new(
         v.Id, v.LuogoPartenza, v.LuogoArrivo, v.DataOraPartenza, v.PostiTotali, v.PostiDisponibili,
-        v.Prezzo, v.InformazioniAggiuntive, v.Stato, v.ConducenteId, v.VeicoloId);
+        v.Prezzo, v.InformazioniAggiuntive, v.Stato, v.ConducenteId, v.VeicoloId, conducenteUsername, conducenteVoto);
 
     private static DateTime ToUtc(DateTime dt) => dt.Kind switch
     {

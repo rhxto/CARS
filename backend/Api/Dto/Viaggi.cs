@@ -11,7 +11,8 @@ public record CreaViaggioRequest(
 public record ViaggioDto(
     int Id, string LuogoPartenza, string LuogoArrivo, DateTime DataOraPartenza,
     int PostiTotali, int PostiDisponibili, decimal Prezzo, string? InformazioniAggiuntive,
-    StatoViaggio Stato, int ConducenteId, int VeicoloId);
+    StatoViaggio Stato, int ConducenteId, int VeicoloId,
+    string ConducenteUsername, double ConducenteVoto);
 
 public record ModificaViaggioRequest(DateTime DataOraPartenza, decimal Prezzo, string? InformazioniAggiuntive);
 

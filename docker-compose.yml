@@ -33,6 +33,15 @@ services:
       - "8080:8080"
     networks: [carsnet]
 
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    networks: [carsnet]
+
 volumes:
   pgdata:
 

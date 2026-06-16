@@ -1,0 +1,84 @@
+:root {
+  --blu: #2563eb;
+  --bg: #f6f7f9;
+  --bordo: #e2e8f0;
+  --testo: #1e293b;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--testo);
+}
+
+a { color: var(--blu); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8rem 1.2rem;
+  background: #fff;
+  border-bottom: 1px solid var(--bordo);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.brand { font-weight: 800; font-size: 1.3rem; color: var(--blu); }
+.nav-links { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+
+.container { max-width: 880px; margin: 1.2rem auto; padding: 0 1rem; }
+
+.card {
+  background: #fff;
+  border: 1px solid var(--bordo);
+  border-radius: 10px;
+  padding: 1rem;
+  margin-bottom: 0.8rem;
+}
+.card h3 { margin: 0.2rem 0; }
+
+.row { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+.row > * { flex: 1; min-width: 150px; }
+
+label { display: block; font-size: 0.85rem; margin: 0.5rem 0 0.2rem; font-weight: 600; }
+input, select, textarea {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid var(--bordo);
+  border-radius: 8px;
+  font: inherit;
+  background: #fff;
+}
+
+button, .btn {
+  background: var(--blu);
+  color: #fff;
+  border: none;
+  padding: 0.55rem 1rem;
+  border-radius: 8px;
+  font: inherit;
+  cursor: pointer;
+}
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+button.secondario { background: #fff; color: var(--blu); border: 1px solid var(--blu); }
+button.pericolo { background: #dc2626; }
+.link-btn { background: none; border: none; color: var(--blu); cursor: pointer; padding: 0; font: inherit; }
+
+.errore { color: #dc2626; background: #fef2f2; border: 1px solid #fecaca; padding: 0.5rem 0.7rem; border-radius: 8px; margin: 0.5rem 0; }
+.successo { color: #166534; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 0.5rem 0.7rem; border-radius: 8px; margin: 0.5rem 0; }
+.muted { color: #64748b; font-size: 0.9rem; }
+.prezzo { font-weight: 800; color: var(--blu); }
+.badge { font-size: 0.75rem; padding: 0.15rem 0.5rem; border-radius: 999px; background: #eef2ff; color: var(--blu); }
+
+.tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+.tabs button { background: #fff; color: var(--testo); border: 1px solid var(--bordo); }
+.tabs button.attivo { background: var(--blu); color: #fff; border-color: var(--blu); }
+
+form { max-width: 520px; }
+h1 { font-size: 1.5rem; }
