@@ -194,6 +194,61 @@ namespace Api.Persistence.Migrations
                     b.ToTable("veicoli", (string)null);
                 });
 
+            modelBuilder.Entity("Api.Domain.Viaggio", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ConducenteId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("DataOraPartenza")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("InformazioniAggiuntive")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("LuogoArrivo")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("LuogoPartenza")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<int>("PostiDisponibili")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PostiTotali")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("Prezzo")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)");
+
+                    b.Property<string>("Stato")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<int>("VeicoloId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConducenteId");
+
+                    b.HasIndex("VeicoloId");
+
+                    b.ToTable("viaggi", (string)null);
+                });
+
             modelBuilder.Entity("Api.Domain.DatiAmministrativi", b =>
                 {
                     b.HasOne("Api.Domain.Utente", null)
@@ -218,6 +273,21 @@ namespace Api.Persistence.Migrations
                         .WithMany("Veicoli")
                         .HasForeignKey("UtenteId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Api.Domain.Viaggio", b =>
+                {
+                    b.HasOne("Api.Domain.Utente", null)
+                        .WithMany()
+                        .HasForeignKey("ConducenteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Api.Domain.Veicolo", null)
+                        .WithMany()
+                        .HasForeignKey("VeicoloId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 

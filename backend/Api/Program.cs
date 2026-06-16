@@ -43,6 +43,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     });
 builder.Services.AddAuthorization();
 
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<Api.GestoreEccezioniDominio>();
+
 var app = builder.Build();
 
 // Applica le migrazioni allo startup (prototipo a nodo singolo).
@@ -51,6 +54,8 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<ContestoCarSharing>();
     db.Database.Migrate();
 }
+
+app.UseExceptionHandler();
 
 // Swagger abilitato sempre: è l'interfaccia di collaudo del prototipo.
 app.UseSwagger();
