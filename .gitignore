@@ -1,0 +1,32 @@
+# --- .NET ---
+bin/
+obj/
+*.user
+*.suo
+.vs/
+[Tt]est[Rr]esults/
+*.trx
+*.coverage
+
+# --- Node / React ---
+node_modules/
+dist/
+build/
+*.tsbuildinfo
+npm-debug.log*
+yarn-error.log*
+
+# --- Env / secrets ---
+.env
+.env.local
+*.env
+!.env.example
+
+# --- IDE ---
+.idea/
+.vscode/
+*.swp
+
+# --- OS ---
+.DS_Store
+Thumbs.db

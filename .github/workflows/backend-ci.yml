@@ -1,0 +1,22 @@
+name: backend-ci
+
+on:
+  push:
+    branches: [main]
+    paths: ["backend/**", "CARS.sln", "global.json", ".github/workflows/backend-ci.yml"]
+  pull_request:
+    paths: ["backend/**", "CARS.sln", "global.json", ".github/workflows/backend-ci.yml"]
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - run: dotnet restore CARS.sln
+      - name: Analisi statica (formato)
+        run: dotnet format CARS.sln --verify-no-changes --no-restore
+      - run: dotnet build CARS.sln -c Release --no-restore
+      - run: dotnet test CARS.sln -c Release --no-build --verbosity normal
