@@ -12,3 +12,7 @@ public record ViaggioDto(
     int Id, string LuogoPartenza, string LuogoArrivo, DateTime DataOraPartenza,
     int PostiTotali, int PostiDisponibili, decimal Prezzo, string? InformazioniAggiuntive,
     StatoViaggio Stato, int ConducenteId, int VeicoloId);
+
+public record FiltriRicercaViaggi(
+    string? LuogoPartenza, string? LuogoArrivo, DateOnly? Data,
+    Tipologia? TipoVettura, int? PostiMinimi, decimal? PrezzoMin, decimal? PrezzoMax);

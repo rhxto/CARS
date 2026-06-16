@@ -11,7 +11,8 @@ namespace Tests.Controllers;
 public class ControllerViaggiTests
 {
     private static ControllerViaggi Crea(TestDb db, int utenteId)
-        => new ControllerViaggi(new Repository<Viaggio>(db.Ctx), new Repository<Utente>(db.Ctx)).ConUtente(utenteId);
+        => new ControllerViaggi(new Repository<Viaggio>(db.Ctx), new Repository<Utente>(db.Ctx),
+            new Repository<Veicolo>(db.Ctx)).ConUtente(utenteId);
 
     private static async Task<(int utenteId, int veicoloId)> SeedConducente(TestDb db)
     {
