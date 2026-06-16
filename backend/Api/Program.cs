@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json.Serialization;
+using Api.Adapters;
 using Api.Auth;
 using Api.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -18,6 +19,9 @@ var connectionString = builder.Configuration.GetConnectionString("Default")
     ?? throw new InvalidOperationException("ConnectionStrings:Default non configurata.");
 builder.Services.AddDbContext<ContestoCarSharing>(opt => opt.UseNpgsql(connectionString));
 builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
+
+// Pagamento: adapter simulato in locale (DIP — sostituibile col provider reale)
+builder.Services.AddScoped<IServizioPagamento, SimulatorePagamenti>();
 
 // Autenticazione: JWT + hashing password
 var opzioniJwt = builder.Configuration.GetSection("Jwt").Get<OpzioniJwt>() ?? new OpzioniJwt();

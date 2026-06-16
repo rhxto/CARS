@@ -16,6 +16,7 @@ public class ContestoCarSharing : DbContext
     public DbSet<DatiAmministrativi> DatiAmministrativi => Set<DatiAmministrativi>();
     public DbSet<PreferenzeViaggio> PreferenzeViaggio => Set<PreferenzeViaggio>();
     public DbSet<Viaggio> Viaggi => Set<Viaggio>();
+    public DbSet<Prenotazione> Prenotazioni => Set<Prenotazione>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

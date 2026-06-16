@@ -92,6 +92,40 @@ namespace Api.Persistence.Migrations
                     b.ToTable("preferenze_viaggio", (string)null);
                 });
 
+            modelBuilder.Entity("Api.Domain.Prenotazione", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("DataPrenotazione")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("IdTransazione")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<int>("PasseggeroId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PostiPrenotati")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ViaggioId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PasseggeroId");
+
+                    b.HasIndex("ViaggioId");
+
+                    b.ToTable("prenotazioni", (string)null);
+                });
+
             modelBuilder.Entity("Api.Domain.Utente", b =>
                 {
                     b.Property<int>("Id")
@@ -264,6 +298,21 @@ namespace Api.Persistence.Migrations
                         .WithOne("Preferenze")
                         .HasForeignKey("Api.Domain.PreferenzeViaggio", "UtenteId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Api.Domain.Prenotazione", b =>
+                {
+                    b.HasOne("Api.Domain.Utente", null)
+                        .WithMany()
+                        .HasForeignKey("PasseggeroId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Api.Domain.Viaggio", null)
+                        .WithMany()
+                        .HasForeignKey("ViaggioId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
