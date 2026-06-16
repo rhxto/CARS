@@ -30,4 +30,23 @@ public class Utente
         Nome = nome;
         Cognome = cognome;
     }
+
+    public bool IsBloccato(DateTime nowUtc) => BloccatoFinoA.HasValue && BloccatoFinoA.Value > nowUtc;
+
+    /// <summary>Registra un tentativo di login fallito; al raggiungimento della soglia blocca l'account.</summary>
+    public void RegistraLoginFallito(int soglia, TimeSpan durataBlocco, DateTime nowUtc)
+    {
+        TentativiFalliti++;
+        if (TentativiFalliti >= soglia)
+        {
+            BloccatoFinoA = nowUtc.Add(durataBlocco);
+            TentativiFalliti = 0;
+        }
+    }
+
+    public void RegistraLoginRiuscito()
+    {
+        TentativiFalliti = 0;
+        BloccatoFinoA = null;
+    }
 }
