@@ -22,6 +22,76 @@ namespace Api.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Api.Domain.DatiAmministrativi", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CodiceFiscale")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<DateOnly>("DataScadenzaPatente")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Iban")
+                        .IsRequired()
+                        .HasMaxLength(34)
+                        .HasColumnType("character varying(34)");
+
+                    b.Property<string>("IndirizzoResidenza")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("NumeroPatente")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<int>("UtenteId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UtenteId")
+                        .IsUnique();
+
+                    b.ToTable("dati_amministrativi", (string)null);
+                });
+
+            modelBuilder.Entity("Api.Domain.PreferenzeViaggio", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Animali")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("Fumo")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("Musica")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("UtenteId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UtenteId")
+                        .IsUnique();
+
+                    b.ToTable("preferenze_viaggio", (string)null);
+                });
+
             modelBuilder.Entity("Api.Domain.Utente", b =>
                 {
                     b.Property<int>("Id")
@@ -80,6 +150,85 @@ namespace Api.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("utenti", (string)null);
+                });
+
+            modelBuilder.Entity("Api.Domain.Veicolo", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Marca")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("Modello")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<int>("Posti")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Targa")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .HasColumnType("character(7)")
+                        .IsFixedLength();
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<int>("UtenteId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UtenteId");
+
+                    b.ToTable("veicoli", (string)null);
+                });
+
+            modelBuilder.Entity("Api.Domain.DatiAmministrativi", b =>
+                {
+                    b.HasOne("Api.Domain.Utente", null)
+                        .WithOne("DatiAmministrativi")
+                        .HasForeignKey("Api.Domain.DatiAmministrativi", "UtenteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Api.Domain.PreferenzeViaggio", b =>
+                {
+                    b.HasOne("Api.Domain.Utente", null)
+                        .WithOne("Preferenze")
+                        .HasForeignKey("Api.Domain.PreferenzeViaggio", "UtenteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Api.Domain.Veicolo", b =>
+                {
+                    b.HasOne("Api.Domain.Utente", null)
+                        .WithMany("Veicoli")
+                        .HasForeignKey("UtenteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Api.Domain.Utente", b =>
+                {
+                    b.Navigation("DatiAmministrativi");
+
+                    b.Navigation("Preferenze")
+                        .IsRequired();
+
+                    b.Navigation("Veicoli");
                 });
 #pragma warning restore 612, 618
         }

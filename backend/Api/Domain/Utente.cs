@@ -2,8 +2,7 @@ namespace Api.Domain;
 
 /// <summary>
 /// Utente registrato della piattaforma. Identità pubblica = <see cref="Username"/> (univoco).
-/// Lo stato di lockout (<see cref="TentativiFalliti"/>, <see cref="BloccatoFinoA"/>) è persistito
-/// qui così il backend resta stateless.
+/// Lo stato di lockout è persistito qui così il backend resta stateless.
 /// </summary>
 public class Utente
 {
@@ -20,7 +19,13 @@ public class Utente
     public int TentativiFalliti { get; private set; }
     public DateTime? BloccatoFinoA { get; private set; }
 
-    private Utente() { } // richiesto da EF Core
+    // Navigazioni (BCE: Entity)
+    public PreferenzeViaggio Preferenze { get; private set; } = null!;
+    public DatiAmministrativi? DatiAmministrativi { get; private set; }
+    private readonly List<Veicolo> _veicoli = new();
+    public IReadOnlyCollection<Veicolo> Veicoli => _veicoli;
+
+    private Utente() { } // EF
 
     public Utente(string username, string passwordHash, string email, string nome, string cognome)
     {
@@ -29,11 +34,30 @@ public class Utente
         Email = email;
         Nome = nome;
         Cognome = cognome;
+        Preferenze = new PreferenzeViaggio(); // default: tutto disabilitato
     }
 
+    // --- Profilo ---
+    public void AggiornaProfilo(string nome, string cognome, string? biografia, string? immagineProfilo)
+    {
+        Nome = nome;
+        Cognome = cognome;
+        Biografia = biografia;
+        ImmagineProfilo = immagineProfilo;
+    }
+
+    public void ImpostaDatiAmministrativi(DatiAmministrativi dati) => DatiAmministrativi = dati;
+
+    public void AggiungiVeicolo(Veicolo veicolo) => _veicoli.Add(veicolo);
+
+    public bool RimuoviVeicolo(Veicolo veicolo) => _veicoli.Remove(veicolo);
+
+    /// <summary>Può pubblicare viaggi (conducente) solo con dati amministrativi e almeno un veicolo.</summary>
+    public bool PuoGuidare => DatiAmministrativi is not null && _veicoli.Count > 0;
+
+    // --- Autenticazione ---
     public bool IsBloccato(DateTime nowUtc) => BloccatoFinoA.HasValue && BloccatoFinoA.Value > nowUtc;
 
-    /// <summary>Registra un tentativo di login fallito; al raggiungimento della soglia blocca l'account.</summary>
     public void RegistraLoginFallito(int soglia, TimeSpan durataBlocco, DateTime nowUtc)
     {
         TentativiFalliti++;

@@ -23,6 +23,8 @@ public class Repository<T> : IRepository<T> where T : class
     public async Task<List<T>> AllAsync(CancellationToken ct = default)
         => await _set.ToListAsync(ct);
 
+    public IQueryable<T> Query() => _set.AsQueryable();
+
     public async Task AddAsync(T entity, CancellationToken ct = default)
         => await _set.AddAsync(entity, ct);
 
