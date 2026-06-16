@@ -65,6 +65,12 @@ export interface Viaggio {
   veicoloId: number
   conducenteUsername: string
   conducenteVoto: number
+  veicoloMarca: string
+  veicoloModello: string
+  veicoloTipo: Tipologia
+  conducenteAnimali: boolean
+  conducenteFumo: boolean
+  conducenteMusica: boolean
 }
 
 export interface Prenotazione {

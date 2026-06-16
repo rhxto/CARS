@@ -21,15 +21,17 @@ public class ControllerViaggi : ControllerBase
     private readonly IRepository<Veicolo> _veicoli;
     private readonly IRepository<Prenotazione> _prenotazioni;
     private readonly IServizioPagamento _pagamento;
+    private readonly IRepository<PreferenzeViaggio> _preferenze;
 
     public ControllerViaggi(IRepository<Viaggio> viaggi, IRepository<Utente> utenti, IRepository<Veicolo> veicoli,
-        IRepository<Prenotazione> prenotazioni, IServizioPagamento pagamento)
+        IRepository<Prenotazione> prenotazioni, IServizioPagamento pagamento, IRepository<PreferenzeViaggio> preferenze)
     {
         _viaggi = viaggi;
         _utenti = utenti;
         _veicoli = veicoli;
         _prenotazioni = prenotazioni;
         _pagamento = pagamento;
+        _preferenze = preferenze;
     }
 
     private int UtenteCorrenteId => int.Parse(User.FindFirst("sub")!.Value);
@@ -61,7 +63,7 @@ public class ControllerViaggi : ControllerBase
 
         await _viaggi.AddAsync(viaggio);
         await _viaggi.SaveChangesAsync();
-        return Ok(Mappa(viaggio, conducente.Username, conducente.Voto));
+        return Ok(await Proietta(_viaggi.Query().Where(v => v.Id == viaggio.Id)).FirstAsync());
     }
 
     /// <summary>Ricerca dei viaggi PROGRAMMATI con posti disponibili. Accessibile anche ai visitatori.</summary>
@@ -152,16 +154,15 @@ public class ControllerViaggi : ControllerBase
         return NoContent();
     }
 
+    // Proietta un viaggio sul DTO completo (conducente, veicolo, preferenze) con un'unica query.
     private IQueryable<ViaggioDto> Proietta(IQueryable<Viaggio> q) =>
         from v in q
         join u in _utenti.Query() on v.ConducenteId equals u.Id
+        join ve in _veicoli.Query() on v.VeicoloId equals ve.Id
+        join pr in _preferenze.Query() on v.ConducenteId equals pr.UtenteId
         select new ViaggioDto(v.Id, v.LuogoPartenza, v.LuogoArrivo, v.DataOraPartenza, v.PostiTotali,
             v.PostiDisponibili, v.Prezzo, v.InformazioniAggiuntive, v.Stato, v.ConducenteId, v.VeicoloId,
-            u.Username, u.Voto);
-
-    private static ViaggioDto Mappa(Viaggio v, string conducenteUsername, double conducenteVoto) => new(
-        v.Id, v.LuogoPartenza, v.LuogoArrivo, v.DataOraPartenza, v.PostiTotali, v.PostiDisponibili,
-        v.Prezzo, v.InformazioniAggiuntive, v.Stato, v.ConducenteId, v.VeicoloId, conducenteUsername, conducenteVoto);
+            u.Username, u.Voto, ve.Marca, ve.Modello, ve.Tipo, pr.Animali, pr.Fumo, pr.Musica);
 
     private static DateTime ToUtc(DateTime dt) => dt.Kind switch
     {

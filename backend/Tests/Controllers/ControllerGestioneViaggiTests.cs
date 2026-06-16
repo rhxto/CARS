@@ -14,7 +14,8 @@ public class ControllerGestioneViaggiTests
 {
     private static ControllerViaggi Crea(TestDb db, int utenteId)
         => new ControllerViaggi(new Repository<Viaggio>(db.Ctx), new Repository<Utente>(db.Ctx),
-            new Repository<Veicolo>(db.Ctx), new Repository<Prenotazione>(db.Ctx), new SimulatorePagamenti())
+            new Repository<Veicolo>(db.Ctx), new Repository<Prenotazione>(db.Ctx), new SimulatorePagamenti(),
+            new Repository<PreferenzeViaggio>(db.Ctx))
             .ConUtente(utenteId);
 
     private static async Task<(int viaggioId, int conducenteId, int passeggeroId)> SeedConPrenotazione(TestDb db)

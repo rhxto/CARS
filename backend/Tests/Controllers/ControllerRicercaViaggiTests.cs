@@ -11,7 +11,7 @@ public class ControllerRicercaViaggiTests
 {
     private static ControllerViaggi Crea(TestDb db)
         => new(new Repository<Viaggio>(db.Ctx), new Repository<Utente>(db.Ctx), new Repository<Veicolo>(db.Ctx),
-            new Repository<Prenotazione>(db.Ctx), new SimulatorePagamenti());
+            new Repository<Prenotazione>(db.Ctx), new SimulatorePagamenti(), new Repository<PreferenzeViaggio>(db.Ctx));
 
     private static async Task SeedViaggi(TestDb db)
     {

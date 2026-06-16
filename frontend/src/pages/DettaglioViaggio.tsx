@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ChevronLeft, ChevronRight, CreditCard } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Cigarette, CreditCard, Music, PawPrint } from 'lucide-react'
 import { dettaglio } from '../api/viaggi'
 import { prenota } from '../api/prenotazioni'
 import { messaggioErrore } from '../api/client'
@@ -45,6 +45,7 @@ export function DettaglioViaggio() {
 
   const proprio = utente?.username === viaggio.conducenteUsername
   const prenotabile = viaggio.stato === 'Programmato' && viaggio.postiDisponibili > 0
+  const haPreferenze = viaggio.conducenteAnimali || viaggio.conducenteMusica || viaggio.conducenteFumo
 
   return (
     <>
@@ -66,7 +67,7 @@ export function DettaglioViaggio() {
             <Avatar size={38} />
             <div style={{ flex: 1 }}>
               <div style={{ fontWeight: 800, fontSize: 13.5 }}>{viaggio.conducenteUsername}</div>
-              <Stelle voto={viaggio.conducenteVoto} />
+              <Stelle voto={viaggio.conducenteVoto} suffix={`${viaggio.veicoloMarca} ${viaggio.veicoloModello}`} />
             </div>
             <ChevronRight size={18} color={C.mute} />
           </Link>
@@ -74,6 +75,27 @@ export function DettaglioViaggio() {
       </div>
 
       <div className="corpo">
+        {haPreferenze && (
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {viaggio.conducenteAnimali && <span className="pill"><PawPrint size={13} /> Animali</span>}
+            {viaggio.conducenteMusica && <span className="pill"><Music size={13} /> Musica</span>}
+            {viaggio.conducenteFumo && <span className="pill"><Cigarette size={13} /> Fumatori</span>}
+          </div>
+        )}
+
+        <div className="card">
+          <div className="riga"><span className="muted">Posti disponibili</span><b>{viaggio.postiDisponibili} / {viaggio.postiTotali}</b></div>
+          <div className="riga" style={{ marginTop: 6 }}><span className="muted">Prezzo a posto</span><span className="prezzo">{euro(viaggio.prezzo)}</span></div>
+          <div className="riga" style={{ marginTop: 6 }}><span className="muted">Veicolo</span><b>{viaggio.veicoloMarca} {viaggio.veicoloModello} · {viaggio.veicoloTipo}</b></div>
+        </div>
+
+        {viaggio.informazioniAggiuntive && (
+          <div className="card">
+            <div className="sezione-tit">Informazioni aggiuntive</div>
+            <div style={{ marginTop: 6 }}>{viaggio.informazioniAggiuntive}</div>
+          </div>
+        )}
+
         {esito && <div className="successo">{esito}</div>}
         {errore && <div className="errore">{errore}</div>}
 
@@ -82,7 +104,6 @@ export function DettaglioViaggio() {
             <div>
               <div className="sezione-tit" style={{ marginBottom: 7 }}>Posti da prenotare</div>
               <Stepper value={posti} min={1} max={viaggio.postiDisponibili} onChange={setPosti} />
-              <div className="muted" style={{ fontSize: 11, marginTop: 5 }}>{viaggio.postiDisponibili} posti disponibili</div>
             </div>
             <div style={{ background: C.greenSoft, borderRadius: 14, padding: 13 }}>
               <div className="riga" style={{ fontSize: 12.5, fontWeight: 700, marginBottom: 5 }}>
