@@ -1,0 +1,20 @@
+using Api.Domain;
+using Microsoft.EntityFrameworkCore;
+
+namespace Api.Persistence;
+
+/// <summary>
+/// DbContext dell'applicazione: mappa il modello del dominio sulle tabelle PostgreSQL.
+/// Le configurazioni delle entità sono nella cartella Persistence/Configurations.
+/// </summary>
+public class ContestoCarSharing : DbContext
+{
+    public ContestoCarSharing(DbContextOptions<ContestoCarSharing> options) : base(options) { }
+
+    public DbSet<Utente> Utenti => Set<Utente>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(ContestoCarSharing).Assembly);
+    }
+}
