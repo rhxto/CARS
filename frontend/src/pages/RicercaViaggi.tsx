@@ -1,21 +1,34 @@
-import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { cerca, type FiltriRicerca } from '../api/viaggi'
+import { ArrowRight, Calendar, Car, MapPin, Search, SlidersHorizontal, Users } from 'lucide-react'
+import { cerca } from '../api/viaggi'
 import { messaggioErrore } from '../api/client'
 import type { Tipologia, Viaggio } from '../types'
-import { euro, formattaData } from '../lib/format'
+import { euro, giorno, ora } from '../lib/format'
+import { Avatar, Campo, Stelle } from '../components/ui'
+import { C } from '../lib/tema'
 
 export function RicercaViaggi() {
-  const [filtri, setFiltri] = useState<FiltriRicerca>({})
+  const [partenza, setPartenza] = useState('')
+  const [arrivo, setArrivo] = useState('')
+  const [data, setData] = useState('')
+  const [posti, setPosti] = useState('')
+  const [tipo, setTipo] = useState<Tipologia | ''>('')
   const [risultati, setRisultati] = useState<Viaggio[]>([])
   const [errore, setErrore] = useState<string | null>(null)
   const [caricamento, setCaricamento] = useState(false)
 
-  const carica = async (f: FiltriRicerca) => {
+  const esegui = async (tipoVal: Tipologia | '') => {
     setCaricamento(true)
     setErrore(null)
     try {
-      setRisultati(await cerca(f))
+      setRisultati(await cerca({
+        luogoPartenza: partenza || undefined,
+        luogoArrivo: arrivo || undefined,
+        data: data || undefined,
+        postiMinimi: posti ? Number(posti) : undefined,
+        tipoVettura: tipoVal || undefined,
+      }))
     } catch (e) {
       setErrore(messaggioErrore(e))
     } finally {
@@ -23,62 +36,59 @@ export function RicercaViaggi() {
     }
   }
 
-  useEffect(() => { carica({}) }, [])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { esegui('') }, [])
 
-  const testo = (k: 'luogoPartenza' | 'luogoArrivo' | 'data') => (e: ChangeEvent<HTMLInputElement>) =>
-    setFiltri({ ...filtri, [k]: e.target.value || undefined })
-  const numero = (k: 'postiMinimi' | 'prezzoMin' | 'prezzoMax') => (e: ChangeEvent<HTMLInputElement>) =>
-    setFiltri({ ...filtri, [k]: e.target.value ? Number(e.target.value) : undefined })
-
-  const submit = (e: FormEvent) => { e.preventDefault(); carica(filtri) }
+  const submit = (e: FormEvent) => { e.preventDefault(); esegui(tipo) }
+  const clickPill = (t: Tipologia) => { const n = tipo === t ? '' : t; setTipo(n); esegui(n) }
 
   return (
     <>
-      <h1>Cerca un viaggio</h1>
-      <form onSubmit={submit} className="card" style={{ maxWidth: 'none' }}>
-        <div className="row">
-          <div><label>Partenza</label><input onChange={testo('luogoPartenza')} placeholder="Bologna" /></div>
-          <div><label>Arrivo</label><input onChange={testo('luogoArrivo')} placeholder="Firenze" /></div>
-          <div><label>Data</label><input type="date" onChange={testo('data')} /></div>
-        </div>
-        <div className="row">
-          <div>
-            <label>Tipo vettura</label>
-            <select onChange={(e) => setFiltri({ ...filtri, tipoVettura: (e.target.value || undefined) as Tipologia | undefined })}>
-              <option value="">Tutte</option>
-              <option value="Auto">Auto</option>
-              <option value="Furgone">Furgone</option>
-              <option value="Moto">Moto</option>
-            </select>
+      <div className="testata">
+        <form onSubmit={submit} className="card-ombra" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <Campo icon={<MapPin size={15} />} label="Partenza" value={partenza} onChange={(e) => setPartenza(e.target.value)} placeholder="Bologna" />
+          <Campo icon={<MapPin size={15} />} label="Arrivo" value={arrivo} onChange={(e) => setArrivo(e.target.value)} placeholder="Firenze" />
+          <div className="due">
+            <Campo icon={<Calendar size={15} />} label="Data" type="date" value={data} onChange={(e) => setData(e.target.value)} />
+            <Campo icon={<Users size={15} />} label="Posti" type="number" min={1} value={posti} onChange={(e) => setPosti(e.target.value)} placeholder="2" />
           </div>
-          <div><label>Posti min</label><input type="number" min={1} onChange={numero('postiMinimi')} /></div>
-          <div><label>Prezzo min</label><input type="number" min={0} onChange={numero('prezzoMin')} /></div>
-          <div><label>Prezzo max</label><input type="number" min={0} onChange={numero('prezzoMax')} /></div>
+          <button className="btn" disabled={caricamento}><Search size={16} /> Cerca viaggi</button>
+        </form>
+        <div style={{ display: 'flex', gap: 7, marginTop: 11, overflowX: 'auto', alignItems: 'center' }}>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11.5, fontWeight: 800, color: C.greenDk }}>
+            <SlidersHorizontal size={13} /> Filtri
+          </span>
+          {(['Auto', 'Furgone', 'Moto'] as Tipologia[]).map((t) => (
+            <button key={t} type="button" className={`pill ${tipo === t ? 'attiva' : ''}`} onClick={() => clickPill(t)} style={{ border: 'none', cursor: 'pointer' }}>{t}</button>
+          ))}
         </div>
-        <div style={{ marginTop: '0.8rem' }}><button disabled={caricamento}>Cerca</button></div>
-      </form>
+      </div>
 
-      {errore && <div className="errore">{errore}</div>}
-      {caricamento && <p className="muted">Caricamento…</p>}
-      {!caricamento && risultati.length === 0 && <p className="muted">Nessun viaggio trovato.</p>}
-
-      {risultati.map((v) => (
-        <div className="card" key={v.id}>
-          <div className="row" style={{ alignItems: 'center' }}>
-            <div style={{ flex: 2 }}>
-              <h3>{v.luogoPartenza} → {v.luogoArrivo}</h3>
-              <p className="muted">{formattaData(v.dataOraPartenza)} · {v.postiDisponibili} posti disponibili</p>
-              <p className="muted">
-                Conducente: <Link to={`/utenti/${v.conducenteUsername}`}>{v.conducenteUsername}</Link> ★ {v.conducenteVoto.toFixed(1)}
-              </p>
+      <div className="corpo">
+        {errore && <div className="errore">{errore}</div>}
+        <div className="sezione-tit">{caricamento ? 'Ricerca…' : `${risultati.length} viaggi trovati`}</div>
+        {!caricamento && risultati.length === 0 && <p className="muted">Nessun viaggio trovato.</p>}
+        {risultati.map((v) => (
+          <Link key={v.id} to={`/viaggi/${v.id}`} className="card" style={{ display: 'block', color: 'inherit' }}>
+            <div className="riga">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontWeight: 900, fontSize: 14.5 }}>
+                {ora(v.dataOraPartenza)} <ArrowRight size={13} color={C.mute} />
+              </div>
+              <div className="prezzo" style={{ fontSize: 16 }}>{euro(v.prezzo)}</div>
             </div>
-            <div style={{ textAlign: 'right' }}>
-              <div className="prezzo">{euro(v.prezzo)}</div>
-              <Link className="btn" to={`/viaggi/${v.id}`} style={{ display: 'inline-block', marginTop: '0.4rem' }}>Dettagli</Link>
+            <div className="muted" style={{ fontSize: 12.5, marginTop: 2 }}>{v.luogoPartenza} → {v.luogoArrivo} · {giorno(v.dataOraPartenza)}</div>
+            <div className="divisore" />
+            <div className="riga">
+              <span style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+                <Avatar size={24} />
+                <span style={{ fontSize: 12, fontWeight: 800 }}>{v.conducenteUsername}</span>
+                <Stelle voto={v.conducenteVoto} />
+              </span>
+              <span className="muted" style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11 }}><Car size={12} /> {v.postiDisponibili}</span>
             </div>
-          </div>
-        </div>
-      ))}
+          </Link>
+        ))}
+      </div>
     </>
   )
 }

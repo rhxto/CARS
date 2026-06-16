@@ -1,19 +1,25 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { Calendar, ChevronLeft, Euro, MapPin, Users } from 'lucide-react'
 import { creaViaggio } from '../api/viaggi'
 import { getMe } from '../api/profilo'
 import { messaggioErrore } from '../api/client'
 import type { Veicolo } from '../types'
 import { euro } from '../lib/format'
+import { Campo } from '../components/ui'
+import { C } from '../lib/tema'
 
 export function CreaViaggio() {
   const navigate = useNavigate()
   const [veicoli, setVeicoli] = useState<Veicolo[]>([])
   const [puoGuidare, setPuoGuidare] = useState<boolean | null>(null)
-  const [f, setF] = useState({
-    veicoloId: 0, luogoPartenza: '', luogoArrivo: '', dataOraPartenza: '',
-    posti: 1, prezzo: 0, informazioniAggiuntive: '',
-  })
+  const [veicoloId, setVeicoloId] = useState(0)
+  const [partenza, setPartenza] = useState('')
+  const [arrivo, setArrivo] = useState('')
+  const [quando, setQuando] = useState('')
+  const [posti, setPosti] = useState(1)
+  const [prezzo, setPrezzo] = useState(0)
+  const [info, setInfo] = useState('')
   const [errore, setErrore] = useState<string | null>(null)
   const [invio, setInvio] = useState(false)
 
@@ -21,7 +27,7 @@ export function CreaViaggio() {
     getMe().then((me) => {
       setVeicoli(me.veicoli)
       setPuoGuidare(me.datiAmministrativi !== null && me.veicoli.length > 0)
-      if (me.veicoli.length > 0) setF((s) => ({ ...s, veicoloId: me.veicoli[0].id }))
+      if (me.veicoli.length > 0) setVeicoloId(me.veicoli[0].id)
     }).catch((e) => setErrore(messaggioErrore(e)))
   }, [])
 
@@ -31,13 +37,13 @@ export function CreaViaggio() {
     setInvio(true)
     try {
       const v = await creaViaggio({
-        veicoloId: f.veicoloId,
-        luogoPartenza: f.luogoPartenza,
-        luogoArrivo: f.luogoArrivo,
-        dataOraPartenza: new Date(f.dataOraPartenza).toISOString(),
-        posti: f.posti,
-        prezzo: f.prezzo,
-        informazioniAggiuntive: f.informazioniAggiuntive || null,
+        veicoloId,
+        luogoPartenza: partenza,
+        luogoArrivo: arrivo,
+        dataOraPartenza: new Date(quando).toISOString(),
+        posti,
+        prezzo,
+        informazioniAggiuntive: info || null,
       })
       navigate(`/viaggi/${v.id}`)
     } catch (err) {
@@ -46,44 +52,45 @@ export function CreaViaggio() {
     }
   }
 
-  if (puoGuidare === false) {
-    return (
-      <>
-        <h1>Pubblica un viaggio</h1>
-        <div className="card">
-          <p>Per pubblicare un viaggio inserisci prima i <b>dati amministrativi</b> e almeno un <b>veicolo</b>.</p>
-          <Link className="btn" to="/profilo">Completa il profilo</Link>
-        </div>
-      </>
-    )
-  }
-
   return (
     <>
-      <h1>Pubblica un viaggio</h1>
-      {errore && <div className="errore">{errore}</div>}
-      <form onSubmit={submit}>
-        <label>Veicolo</label>
-        <select value={f.veicoloId} onChange={(e) => setF({ ...f, veicoloId: Number(e.target.value) })} required>
-          {veicoli.map((v) => (
-            <option key={v.id} value={v.id}>{v.marca} {v.modello} ({v.targa}, {v.posti} posti)</option>
-          ))}
-        </select>
-        <div className="row">
-          <div><label>Partenza</label><input value={f.luogoPartenza} onChange={(e) => setF({ ...f, luogoPartenza: e.target.value })} required /></div>
-          <div><label>Arrivo</label><input value={f.luogoArrivo} onChange={(e) => setF({ ...f, luogoArrivo: e.target.value })} required /></div>
+      <div className="testata">
+        <div className="titolo-back">
+          <button className="tondo" onClick={() => navigate(-1)}><ChevronLeft size={17} color={C.ink} /></button>
+          <span className="t">Pubblica un viaggio</span>
         </div>
-        <label>Data e ora di partenza</label>
-        <input type="datetime-local" value={f.dataOraPartenza} onChange={(e) => setF({ ...f, dataOraPartenza: e.target.value })} required />
-        <div className="row">
-          <div><label>Posti</label><input type="number" min={1} value={f.posti} onChange={(e) => setF({ ...f, posti: Number(e.target.value) })} required /></div>
-          <div><label>Prezzo base (€)</label><input type="number" min={0} step="0.5" value={f.prezzo} onChange={(e) => setF({ ...f, prezzo: Number(e.target.value) })} required /></div>
-        </div>
-        <p className="muted">Prezzo finale per i passeggeri (quota piattaforma +10%): {euro(f.prezzo * 1.1)}</p>
-        <label>Informazioni aggiuntive</label>
-        <textarea value={f.informazioniAggiuntive} onChange={(e) => setF({ ...f, informazioniAggiuntive: e.target.value })} rows={3} />
-        <div style={{ marginTop: '0.8rem' }}><button disabled={invio}>{invio ? '…' : 'Pubblica'}</button></div>
-      </form>
+      </div>
+      <div className="corpo">
+        {errore && <div className="errore">{errore}</div>}
+        {puoGuidare === false ? (
+          <div className="card">
+            <p style={{ marginTop: 0 }}>Per pubblicare un viaggio inserisci prima i <b>dati amministrativi</b> e almeno un <b>veicolo</b>.</p>
+            <Link className="btn piccolo" to="/profilo">Completa il profilo</Link>
+          </div>
+        ) : (
+          <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div>
+              <label className="lbl">Veicolo</label>
+              <select value={veicoloId} onChange={(e) => setVeicoloId(Number(e.target.value))} required>
+                {veicoli.map((v) => <option key={v.id} value={v.id}>{v.marca} {v.modello} ({v.targa}, {v.posti} posti)</option>)}
+              </select>
+            </div>
+            <Campo icon={<MapPin size={15} />} label="Partenza" value={partenza} onChange={(e) => setPartenza(e.target.value)} required />
+            <Campo icon={<MapPin size={15} />} label="Arrivo" value={arrivo} onChange={(e) => setArrivo(e.target.value)} required />
+            <Campo icon={<Calendar size={15} />} label="Data e ora" type="datetime-local" value={quando} onChange={(e) => setQuando(e.target.value)} required />
+            <div className="due">
+              <Campo icon={<Users size={15} />} label="Posti" type="number" min={1} value={posti} onChange={(e) => setPosti(Number(e.target.value))} required />
+              <Campo icon={<Euro size={15} />} label="Prezzo base" type="number" min={0} step="0.5" value={prezzo} onChange={(e) => setPrezzo(Number(e.target.value))} required />
+            </div>
+            <div className="muted" style={{ fontSize: 12 }}>Prezzo finale per i passeggeri (quota +10%): {euro(prezzo * 1.1)}</div>
+            <div>
+              <label className="lbl">Informazioni aggiuntive</label>
+              <textarea value={info} onChange={(e) => setInfo(e.target.value)} rows={3} />
+            </div>
+            <button className="btn" disabled={invio}>{invio ? '…' : 'Pubblica'}</button>
+          </form>
+        )}
+      </div>
     </>
   )
 }

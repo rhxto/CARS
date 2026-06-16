@@ -1,5 +1,7 @@
 import { Link, Outlet, useNavigate } from 'react-router-dom'
+import { Car, LogOut, Plus, User } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
+import { Brand } from './ui'
 
 export function Layout() {
   const { utente, logout } = useAuth()
@@ -11,22 +13,25 @@ export function Layout() {
   }
 
   return (
-    <>
-      <nav className="navbar">
-        <Link to="/" className="brand">CARS</Link>
-        <div className="nav-links">
-          <Link to="/">Cerca</Link>
-          {utente && <Link to="/crea-viaggio">Pubblica</Link>}
-          {utente && <Link to="/i-miei-viaggi">I miei viaggi</Link>}
-          {utente && <Link to="/profilo">Profilo</Link>}
-          {utente
-            ? <button className="link-btn" onClick={esci}>Esci ({utente.username})</button>
-            : <Link to="/login">Accedi</Link>}
+    <div className="app">
+      <header className="appbar">
+        <Link to="/"><Brand size={20} /></Link>
+        <div className="appbar-links">
+          {utente ? (
+            <>
+              <Link to="/crea-viaggio" className="appbar-ic" title="Pubblica un viaggio"><Plus size={20} /></Link>
+              <Link to="/i-miei-viaggi" className="appbar-ic" title="I miei viaggi"><Car size={20} /></Link>
+              <Link to="/profilo" className="avatar" title="Profilo"><User size={17} color="#fff" /></Link>
+              <button className="link-btn" onClick={esci} title="Esci"><LogOut size={18} /></button>
+            </>
+          ) : (
+            <Link to="/login">Accedi</Link>
+          )}
         </div>
-      </nav>
-      <main className="container">
+      </header>
+      <main className="contenuto">
         <Outlet />
       </main>
-    </>
+    </div>
   )
 }
