@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Api.Domain;
 
 namespace Api.Dto;
@@ -5,8 +6,13 @@ namespace Api.Dto;
 /// <summary>Richiesta di creazione viaggio: <see cref="Prezzo"/> è il prezzo base del conducente
 /// (la quota piattaforma viene aggiunta dal sistema).</summary>
 public record CreaViaggioRequest(
-    int VeicoloId, string LuogoPartenza, string LuogoArrivo, DateTime DataOraPartenza,
-    int Posti, decimal Prezzo, string? InformazioniAggiuntive);
+    [Range(1, int.MaxValue, ErrorMessage = "Veicolo non valido.")] int VeicoloId,
+    [Required, StringLength(128, ErrorMessage = "Luogo di partenza troppo lungo (max 128 caratteri).")] string LuogoPartenza,
+    [Required, StringLength(128, ErrorMessage = "Luogo di arrivo troppo lungo (max 128 caratteri).")] string LuogoArrivo,
+    DateTime DataOraPartenza,
+    [Range(1, 9, ErrorMessage = "Numero posti non valido (1-9).")] int Posti,
+    [Range(0, 100000, ErrorMessage = "Prezzo non valido.")] decimal Prezzo,
+    [StringLength(500, ErrorMessage = "Informazioni troppo lunghe (max 500 caratteri).")] string? InformazioniAggiuntive);
 
 public record ViaggioDto(
     int Id, string LuogoPartenza, string LuogoArrivo, DateTime DataOraPartenza,
@@ -14,8 +20,13 @@ public record ViaggioDto(
     StatoViaggio Stato, int ConducenteId, int VeicoloId,
     string ConducenteUsername, double ConducenteVoto);
 
-public record ModificaViaggioRequest(DateTime DataOraPartenza, decimal Prezzo, string? InformazioniAggiuntive);
+public record ModificaViaggioRequest(
+    DateTime DataOraPartenza,
+    [Range(0, 100000, ErrorMessage = "Prezzo non valido.")] decimal Prezzo,
+    [StringLength(500, ErrorMessage = "Informazioni troppo lunghe (max 500 caratteri).")] string? InformazioniAggiuntive);
 
 public record FiltriRicercaViaggi(
-    string? LuogoPartenza, string? LuogoArrivo, DateOnly? Data,
+    [StringLength(128)] string? LuogoPartenza,
+    [StringLength(128)] string? LuogoArrivo,
+    DateOnly? Data,
     Tipologia? TipoVettura, int? PostiMinimi, decimal? PrezzoMin, decimal? PrezzoMax);

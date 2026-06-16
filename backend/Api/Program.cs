@@ -11,6 +11,22 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
+// Validazione automatica degli input: i 400 da DataAnnotations diventano un ProblemDetails leggibile.
+builder.Services.Configure<Microsoft.AspNetCore.Mvc.ApiBehaviorOptions>(o =>
+{
+    o.InvalidModelStateResponseFactory = ctx =>
+    {
+        var dettaglio = string.Join(" ", ctx.ModelState.Values
+            .SelectMany(v => v.Errors).Select(e => e.ErrorMessage));
+        return new Microsoft.AspNetCore.Mvc.BadRequestObjectResult(new Microsoft.AspNetCore.Mvc.ProblemDetails
+        {
+            Status = 400,
+            Title = "Dati non validi",
+            Detail = string.IsNullOrWhiteSpace(dettaglio) ? "Richiesta non valida." : dettaglio,
+        });
+    };
+});
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
