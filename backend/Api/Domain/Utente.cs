@@ -46,6 +46,12 @@ public class Utente
         ImmagineProfilo = immagineProfilo;
     }
 
+    public void AggiornaValutazione(double media, int numeroRecensioni)
+    {
+        Voto = media;
+        NumRecensioni = numeroRecensioni;
+    }
+
     public void ImpostaDatiAmministrativi(DatiAmministrativi dati) => DatiAmministrativi = dati;
 
     public void AggiungiVeicolo(Veicolo veicolo) => _veicoli.Add(veicolo);

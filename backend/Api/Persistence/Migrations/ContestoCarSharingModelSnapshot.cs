@@ -126,6 +126,44 @@ namespace Api.Persistence.Migrations
                     b.ToTable("prenotazioni", (string)null);
                 });
 
+            modelBuilder.Entity("Api.Domain.Recensione", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AutoreId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Commento")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTime>("DataRecensione")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("DestinatarioId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ViaggioId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Voto")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AutoreId");
+
+                    b.HasIndex("DestinatarioId");
+
+                    b.HasIndex("ViaggioId");
+
+                    b.ToTable("recensioni", (string)null);
+                });
+
             modelBuilder.Entity("Api.Domain.Utente", b =>
                 {
                     b.Property<int>("Id")
@@ -306,6 +344,27 @@ namespace Api.Persistence.Migrations
                     b.HasOne("Api.Domain.Utente", null)
                         .WithMany()
                         .HasForeignKey("PasseggeroId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Api.Domain.Viaggio", null)
+                        .WithMany()
+                        .HasForeignKey("ViaggioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Api.Domain.Recensione", b =>
+                {
+                    b.HasOne("Api.Domain.Utente", null)
+                        .WithMany()
+                        .HasForeignKey("AutoreId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Api.Domain.Utente", null)
+                        .WithMany()
+                        .HasForeignKey("DestinatarioId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
