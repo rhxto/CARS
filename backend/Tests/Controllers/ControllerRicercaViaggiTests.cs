@@ -1,3 +1,4 @@
+using Api.Adapters;
 using Api.Controllers;
 using Api.Domain;
 using Api.Dto;
@@ -9,7 +10,8 @@ namespace Tests.Controllers;
 public class ControllerRicercaViaggiTests
 {
     private static ControllerViaggi Crea(TestDb db)
-        => new(new Repository<Viaggio>(db.Ctx), new Repository<Utente>(db.Ctx), new Repository<Veicolo>(db.Ctx));
+        => new(new Repository<Viaggio>(db.Ctx), new Repository<Utente>(db.Ctx), new Repository<Veicolo>(db.Ctx),
+            new Repository<Prenotazione>(db.Ctx), new SimulatorePagamenti());
 
     private static async Task SeedViaggi(TestDb db)
     {

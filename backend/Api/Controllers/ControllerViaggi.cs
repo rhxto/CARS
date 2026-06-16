@@ -1,3 +1,4 @@
+using Api.Adapters;
 using Api.Domain;
 using Api.Dto;
 using Api.Persistence;
@@ -18,12 +19,17 @@ public class ControllerViaggi : ControllerBase
     private readonly IRepository<Viaggio> _viaggi;
     private readonly IRepository<Utente> _utenti;
     private readonly IRepository<Veicolo> _veicoli;
+    private readonly IRepository<Prenotazione> _prenotazioni;
+    private readonly IServizioPagamento _pagamento;
 
-    public ControllerViaggi(IRepository<Viaggio> viaggi, IRepository<Utente> utenti, IRepository<Veicolo> veicoli)
+    public ControllerViaggi(IRepository<Viaggio> viaggi, IRepository<Utente> utenti, IRepository<Veicolo> veicoli,
+        IRepository<Prenotazione> prenotazioni, IServizioPagamento pagamento)
     {
         _viaggi = viaggi;
         _utenti = utenti;
         _veicoli = veicoli;
+        _prenotazioni = prenotazioni;
+        _pagamento = pagamento;
     }
 
     private int UtenteCorrenteId => int.Parse(User.FindFirst("sub")!.Value);
@@ -89,6 +95,45 @@ public class ControllerViaggi : ControllerBase
 
         var risultati = await q.OrderBy(v => v.DataOraPartenza).ToListAsync();
         return risultati.Select(Mappa).ToList();
+    }
+
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> Modifica(int id, ModificaViaggioRequest req)
+    {
+        var viaggio = await _viaggi.GetByIdAsync(id);
+        if (viaggio is null) return NotFound();
+        if (viaggio.ConducenteId != UtenteCorrenteId)
+            return StatusCode(StatusCodes.Status403Forbidden, "Solo il conducente può modificare il viaggio.");
+
+        var partenzaUtc = ToUtc(req.DataOraPartenza);
+        if (partenzaUtc <= DateTime.UtcNow) return BadRequest("La data di partenza deve essere futura.");
+        if (req.Prezzo < 0) return BadRequest("Il prezzo non può essere negativo.");
+
+        var prezzoFinale = Math.Round(req.Prezzo * (1 + QuotaPiattaforma), 2, MidpointRounding.AwayFromZero);
+        viaggio.Modifica(partenzaUtc, prezzoFinale, req.InformazioniAggiuntive); // solo se PROGRAMMATO
+        await _viaggi.SaveChangesAsync();
+        return NoContent();
+    }
+
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> Annulla(int id)
+    {
+        var viaggio = await _viaggi.GetByIdAsync(id);
+        if (viaggio is null) return NotFound();
+        if (viaggio.ConducenteId != UtenteCorrenteId)
+            return StatusCode(StatusCodes.Status403Forbidden, "Solo il conducente può annullare il viaggio.");
+
+        viaggio.Annulla(); // solo se PROGRAMMATO
+
+        // Cascata: rimborso simulato e rimozione delle prenotazioni associate, in un'unica SaveChanges.
+        var prenotazioni = await _prenotazioni.FindAsync(p => p.ViaggioId == viaggio.Id);
+        foreach (var p in prenotazioni)
+        {
+            await _pagamento.RimborsaAsync(p.IdTransazione);
+            _prenotazioni.Remove(p);
+        }
+        await _viaggi.SaveChangesAsync();
+        return NoContent();
     }
 
     internal static ViaggioDto Mappa(Viaggio v) => new(

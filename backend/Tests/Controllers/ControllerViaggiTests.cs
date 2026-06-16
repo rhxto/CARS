@@ -1,3 +1,4 @@
+using Api.Adapters;
 using Api.Controllers;
 using Api.Domain;
 using Api.Dto;
@@ -12,7 +13,8 @@ public class ControllerViaggiTests
 {
     private static ControllerViaggi Crea(TestDb db, int utenteId)
         => new ControllerViaggi(new Repository<Viaggio>(db.Ctx), new Repository<Utente>(db.Ctx),
-            new Repository<Veicolo>(db.Ctx)).ConUtente(utenteId);
+            new Repository<Veicolo>(db.Ctx), new Repository<Prenotazione>(db.Ctx), new SimulatorePagamenti())
+            .ConUtente(utenteId);
 
     private static async Task<(int utenteId, int veicoloId)> SeedConducente(TestDb db)
     {
