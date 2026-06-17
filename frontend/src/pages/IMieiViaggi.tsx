@@ -54,7 +54,8 @@ export function IMieiViaggi() {
             </div>
             <div className="muted" style={{ fontSize: 12, marginTop: 3 }}>{formattaData(v.dataOraPartenza)} · {v.postiDisponibili}/{v.postiTotali} posti · {euro(v.prezzo)}</div>
             {(v.stato === 'Programmato' || v.stato === 'Completato') && (
-              <div style={{ marginTop: 10 }}>
+              <div style={{ marginTop: 10, display: 'flex', gap: 8 }}>
+                {v.stato === 'Programmato' && <Link className="btn piccolo ghost" to={`/viaggi/${v.id}/modifica`}>Modifica</Link>}
                 {v.stato === 'Programmato' && <button className="btn pericolo piccolo" onClick={() => annulla(v.id)}>Annulla</button>}
                 {v.stato === 'Completato' && <Link className="btn piccolo" to={`/viaggi/${v.id}/recensione`}>Recensisci</Link>}
               </div>

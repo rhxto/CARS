@@ -9,3 +9,10 @@ export const giorno = (iso: string) =>
 
 export const euro = (n: number) =>
   new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(n)
+
+// ISO (UTC) -> valore per <input type="datetime-local"> in ora locale (yyyy-MM-ddTHH:mm).
+export const perInputDataOra = (iso: string) => {
+  const d = new Date(iso)
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`
+}
